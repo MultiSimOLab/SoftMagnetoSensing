@@ -265,12 +265,12 @@ function sensor_model(geomodel, w, e, αgrip, concentration;
    paraview && mkpath(vtkdir)
 
    function postprocess(post)
-      Λ  = post.Λ[post.iter]
-      xh = FEFunction(U, post.comp_model.caches.x)
-      uh, φh = xh[1], xh[2]
+      Λ  = get_time(post)
+      xk = get_state(post)
+      uh, φh = xk[1], xk[2]
       if paraview
          h = hspatial ∘ (F ∘ (∇(uh)'), ℋ₀ ∘ (∇(φh)))
-         post.cachevtk[3][Λ] = createvtk(Ωdomain, joinpath(vtkdir, "step_$(lpad(post.iter, 4, '0'))"),
+         get_pvd(post)[Λ] = createvtk(Ωdomain, joinpath(vtkdir, "step_$(lpad(get_step(post), 4, '0'))"),
                                           cellfields=["u" => uh, "φ" => φh, "h" => h, "|h|" => norm ∘ h,
                                                       "J" => J ∘ (F ∘ (∇(uh)'))],
                                           celldata=["region" => regions])
@@ -290,10 +290,10 @@ function sensor_model(geomodel, w, e, αgrip, concentration;
       push!(results.uy_bottom_left,  uh(VectorValue(0.0, -7.5))[2])
       push!(results.step, Λ)
       open(io -> JSON.print(io, results), jsonfile, "w")
-      callback === nothing || callback(post.iter, Λ)
+      callback === nothing || callback(get_step(post), Λ)
    end
 
-   post = PostProcessor(comp_model, postprocess; is_vtk=paraview, filepath=paraview ? vtkdir : simdir)
+   post = PostProcessor(postprocess, comp_model; filepath=paraview ? vtkdir : nothing)
    return (; comp_model, nls, post, jsonfile, U, xh)
 end
 

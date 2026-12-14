@@ -21,7 +21,7 @@ kernels of [HyperFEMKernels](https://github.com/MultiSimOLab/HyperFEMKernels.jl)
 ## Contents
 
 ```
-Project.toml / Manifest.toml      Julia environment (Julia ≥ 1.12, HyperFEM 0.3, HyperFEMKernels 0.2.5)
+Project.toml / Manifest.toml      Julia environment (Julia ≥ 1.12, HyperFEM 0.4, HyperFEMKernels 0.3)
 README.md
 src/
   gripper_sensor.jl               sensor_model(...): constitutive models, weak forms, solver and
